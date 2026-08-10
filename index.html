@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Coloriage kenji</title>
+
+<style>
+
+body {
+    margin:0;
+    background:#fff7e6;
+    text-align:center;
+    font-family:Arial, sans-serif;
+}
+
+
+h2 {
+    color:#000000;
+}
+
+
+#zone {
+    position:relative;
+    width:95%;
+    max-width:600px;
+    margin:auto;
+}
+
+
+#kenji {
+    width:100%;
+    display:block;
+}
+
+
+#canvas {
+    position:absolute;
+    left:0;
+    top:0;
+    width:100%;
+    height:100%;
+}
+
+
+
+.outils {
+    margin-top:20px;
+}
+
+
+
+.couleur {
+
+    width:32px;
+    height:32px;
+    border-radius:50%;
+
+    display:inline-block;
+
+    margin:4px;
+
+    border:2px solid #555;
+
+    cursor:pointer;
+
+}
+
+
+
+button {
+
+    padding:10px;
+    margin:5px;
+
+    font-size:18px;
+
+    border-radius:10px;
+
+}
+
+
+
+.sticker {
+
+    font-size:35px;
+
+    cursor:pointer;
+
+    margin:5px;
+
+}
+
+
+</style>
+
+</head>
+
+
+
+<body>
+
+
+<h2>Mon coloriage</h2>
+
+
+
+<div id="zone">
+
+<img id="kenji" src="kenji.png">
+
+<canvas id="canvas"></canvas>
+
+</div>
+
+
+
+
+<div class="outils">
+
+
+<h3>🎨 Couleurs</h3>
+
+
+<span class="couleur" style="background:#ff0000" onclick="changerCouleur('#ff0000')"></span>
+<span class="couleur" style="background:#ff6600" onclick="changerCouleur('#ff6600')"></span>
+<span class="couleur" style="background:#ffcc00" onclick="changerCouleur('#ffcc00')"></span>
+<span class="couleur" style="background:#ffff00" onclick="changerCouleur('#ffff00')"></span>
+
+<span class="couleur" style="background:#66cc33" onclick="changerCouleur('#66cc33')"></span>
+<span class="couleur" style="background:#009933" onclick="changerCouleur('#009933')"></span>
+
+<span class="couleur" style="background:#00cccc" onclick="changerCouleur('#00cccc')"></span>
+<span class="couleur" style="background:#0066ff" onclick="changerCouleur('#0066ff')"></span>
+
+<span class="couleur" style="background:#6633cc" onclick="changerCouleur('#6633cc')"></span>
+<span class="couleur" style="background:#cc66ff" onclick="changerCouleur('#cc66ff')"></span>
+
+<span class="couleur" style="background:#ff66cc" onclick="changerCouleur('#ff66cc')"></span>
+<span class="couleur" style="background:#ff99cc" onclick="changerCouleur('#ff99cc')"></span>
+
+<span class="couleur" style="background:#8b4513" onclick="changerCouleur('#8b4513')"></span>
+
+<span class="couleur" style="background:#000000" onclick="changerCouleur('#000000')"></span>
+
+<span class="couleur" style="background:white" onclick="changerCouleur('#ffffff')"></span>
+
+<span class="couleur" style="background:#999999" onclick="changerCouleur('#999999')"></span>
+
+
+<br>
+
+🌈
+
+<input type="color" onchange="changerCouleur(this.value)">
+
+
+
+<h3>⭐ Autocollants</h3>
+
+
+<span class="sticker" onclick="choisirSticker('⭐')">⭐</span>
+
+<span class="sticker" onclick="choisirSticker('❤️')">❤️</span>
+
+<span class="sticker" onclick="choisirSticker('🌈')">🌈</span>
+
+<span class="sticker" onclick="choisirSticker('🌸')">🌸</span>
+
+<span class="sticker" onclick="choisirSticker('🦋')">🦋</span>
+
+<span class="sticker" onclick="choisirSticker('☀️')">☀️</span>
+
+<span class="sticker" onclick="choisirSticker('🍎')">🍎</span>
+
+
+
+<br>
+
+
+<button onclick="changerTaille(10)">➕ pinceau</button>
+
+<button onclick="changerTaille(-10)">➖ pinceau</button>
+
+
+<button onclick="activerGomme()">🧽 Gomme</button>
+
+
+
+<br>
+
+
+<button onclick="effacer()">🗑 Tout effacer</button>
+
+<button onclick="sauvegarder()">💾 Sauvegarder</button>
+
+
+</div>
+
+
+
+
+
+<script>
+
+
+let img=document.getElementById("renard");
+
+let canvas=document.getElementById("canvas");
+
+let ctx=canvas.getContext("2d");
+
+
+
+let couleurActuelle="#ff0000";
+
+let taille=25;
+
+let gomme=false;
+
+let dessin=false;
+
+let stickerChoisi=null;
+
+
+
+
+img.onload=function(){
+
+    canvas.width=img.naturalWidth;
+
+    canvas.height=img.naturalHeight;
+
+};
+
+
+
+
+
+function changerCouleur(c){
+
+    couleurActuelle=c;
+
+    gomme=false;
+
+    stickerChoisi=null;
+
+}
+
+
+
+
+
+function changerTaille(v){
+
+    taille += v;
+
+
+    if(taille<5)
+        taille=5;
+
+
+    if(taille>100)
+        taille=100;
+
+}
+
+
+
+
+
+function activerGomme(){
+
+    gomme=true;
+
+    stickerChoisi=null;
+
+}
+
+
+
+
+
+function position(e){
+
+    let rect=canvas.getBoundingClientRect();
+
+    let point=e.touches ? e.touches[0] : e;
+
+
+    return {
+
+        x:(point.clientX-rect.left)
+        *(canvas.width/rect.width),
+
+
+        y:(point.clientY-rect.top)
+        *(canvas.height/rect.height)
+
+    };
+
+}
+
+
+
+
+
+function dessiner(e){
+
+
+    if(!dessin)
+        return;
+
+
+    let p=position(e);
+
+
+
+    if(gomme){
+
+        ctx.globalCompositeOperation="destination-out";
+
+    }
+
+    else {
+
+        ctx.globalCompositeOperation="source-over";
+
+        ctx.fillStyle=couleurActuelle;
+
+    }
+
+
+
+    ctx.beginPath();
+
+
+    ctx.arc(
+        p.x,
+        p.y,
+        taille,
+        0,
+        Math.PI*2
+    );
+
+
+    ctx.fill();
+
+
+    ctx.globalCompositeOperation="source-over";
+
+}
+
+
+
+
+
+canvas.addEventListener("mousedown",()=>{
+
+    dessin=true;
+
+});
+
+
+window.addEventListener("mouseup",()=>{
+
+    dessin=false;
+
+});
+
+
+canvas.addEventListener("mousemove",dessiner);
+
+
+
+
+
+canvas.addEventListener("touchstart",(e)=>{
+
+    e.preventDefault();
+
+    dessin=true;
+
+});
+
+
+
+window.addEventListener("touchend",()=>{
+
+    dessin=false;
+
+});
+
+
+
+canvas.addEventListener("touchmove",(e)=>{
+
+    e.preventDefault();
+
+    dessiner(e);
+
+});
+
+
+
+
+
+
+function choisirSticker(s){
+
+    stickerChoisi=s;
+
+    gomme=false;
+
+
+    canvas.onclick=function(e){
+
+
+        let p=position(e);
+
+
+        ctx.font="60px Arial";
+
+
+        ctx.fillText(
+
+            stickerChoisi,
+
+            p.x-30,
+
+            p.y+30
+
+        );
+
+
+    };
+
+}
+
+
+
+
+
+function effacer(){
+
+
+    ctx.clearRect(
+
+        0,
+
+        0,
+
+        canvas.width,
+
+        canvas.height
+
+    );
+
+
+}
+
+
+
+
+
+function sauvegarder(){
+
+
+    let final=document.createElement("canvas");
+
+
+    final.width=img.naturalWidth;
+
+    final.height=img.naturalHeight;
+
+
+
+    let f=final.getContext("2d");
+
+
+
+    f.drawImage(
+
+        img,
+
+        0,
+
+        0,
+
+        final.width,
+
+        final.height
+
+    );
+
+
+
+    f.drawImage(
+
+        canvas,
+
+        0,
+
+        0
+
+    );
+
+
+
+
+    final.toBlob(function(blob){
+
+
+        let lien=document.createElement("a");
+
+
+        lien.href=URL.createObjectURL(blob);
+
+
+        lien.download="mon_coloriage.png";
+
+
+        lien.click();
+
+
+
+    },"image/png");
+
+
+}
+
+
+
+</script>
+
+
+</body>
+
+</html>
